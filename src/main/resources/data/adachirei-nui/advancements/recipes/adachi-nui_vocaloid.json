@@ -1,20 +1,32 @@
 {
   "parent": "minecraft:recipes/root",
-  "rewards": {
-    "recipes": [
-      "adachirei-nui:adachi-nui_vocaloid"
-    ]
-  },
   "criteria": {
     "has_gray_wool": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "item": "minecraft:gray_wool"
+            "items": "minecraft:gray_wool"
           }
         ]
       }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "adachirei-nui:adachi-nui_vocaloid"
+      }
     }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gray_wool"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "adachirei-nui:adachi-nui_vocaloid"
+    ]
   }
 }
