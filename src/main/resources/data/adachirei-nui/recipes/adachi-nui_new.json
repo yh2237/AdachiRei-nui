@@ -6,13 +6,23 @@
     "GIG"
   ],
   "key": {
-    "L": { "item": "minecraft:comparator" },
-    "O": { "item": "minecraft:orange_wool" },
-    "D": { "item": "minecraft:redstone_block" },
-    "I": { "item": "minecraft:iron_nugget" },
-    "G": { "item": "minecraft:gray_wool" }
+    "L": {
+      "item": "minecraft:comparator"
+    },
+    "O": {
+      "item": "minecraft:orange_wool"
+    },
+    "D": {
+      "item": "minecraft:redstone_block"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "G": {
+      "item": "minecraft:gray_wool"
+    }
   },
   "result": {
-    "item": "adachirei-nui:adachi-nui_new"
+    "id": "adachirei-nui:adachi-nui_new"
   }
 }
