@@ -1,0 +1,50 @@
+# AdachiRei-nui
+
+｜[English](https://github.com/yh2237/AdachiRei-nui/blob/main/README.md)｜[Japanese](https://github.com/yh2237/AdachiRei-nui/blob/main/README_jp.md)｜
+
+---
+
+- [Download](https://modrinth.com/mod/adachirei-nui)
+
+---
+
+### Supported Versions
+
+| Loader | Minecraft |
+|---|---|
+| Fabric | 1.20.1–1.20.6, 1.21.1–1.21.11 |
+| Forge | 1.20.1–1.20.4, 1.20.6, 1.21.1, 1.21.3–1.21.11 |
+| NeoForge | 1.20.1–1.20.6, 1.21.1–1.21.11 |
+
+---
+
+![demo](https://cdn.modrinth.com/data/cached_images/f0c4e8c70f6f7c5d165e7c3a501cefe6a7a0a6fb.png)
+
+![demo2](https://cdn.modrinth.com/data/cached_images/a28a39bfb5ad54cb0211dc7350a48c596116062c_0.webp)
+
+---
+
+### About the Splash Messages
+
+Splash messages are randomly fetched via API from the [Adachi Database](https://adachidb.net), which archives nearly all tweets by [@adachirei0](https://x.com/adachirei0).
+
+As of 2026/04/22, the database contains 38786 tweets.
+
+If the client cannot connect to the server, the default Minecraft splash messages will be used instead.
+
+---
+
+### Everyone Should Follow
+
+- [@MechanicalGirl0](https://x.com/MechanicalGirl0)
+- [@missile_39](https://x.com/missile_39)
+- [@adachirei0](https://x.com/adachirei0)
+- [@Molmax0710](https://x.com/Molmax0710)
+
+---
+
+### License
+
+**[足立レイ](https://mechanicalgirl.jp/adachi-rei/)は[合同会社メカニカルガール](https://mechanicalgirl.jp/)の等身大ヒューマノイドロボットです！**
+
+- [License (MIT)](https://github.com/yh2237/AdachiRei-nui/blob/main/LICENSE)
