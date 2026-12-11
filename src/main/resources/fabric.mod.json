@@ -38,7 +38,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.16.13",
-    "minecraft": "~1.21.2",
+    "minecraft": ">=1.21.2 <=1.21.3",
     "fabric": ">=0.106.1",
     "cloth-config": ">=16.0.141"
   },
