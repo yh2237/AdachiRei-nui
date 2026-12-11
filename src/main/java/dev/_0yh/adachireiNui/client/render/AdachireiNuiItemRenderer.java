@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.joml.Vector3f;
 
+import java.util.function.Supplier;
+
 /** Renders the plush items with the parsed Blockbench model. Client only. */
 public final class AdachireiNuiItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static final Vector3f OFFSET_GUI = new Vector3f(1.65F, 0.5F, 0.5F);
@@ -36,14 +38,14 @@ public final class AdachireiNuiItemRenderer extends BlockEntityWithoutLevelRende
     private static final ItemTransform TRANSFORM_FIXED = transform(
             0.0F, -180.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F);
 
-    private final ResourceLocation modelId;
+    private final Supplier<ResourceLocation> modelId;
 
-    private AdachireiNuiItemRenderer(ResourceLocation modelId) {
+    private AdachireiNuiItemRenderer(Supplier<ResourceLocation> modelId) {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
         this.modelId = modelId;
     }
 
-    public static IClientItemExtensions extensions(ResourceLocation modelId) {
+    public static IClientItemExtensions extensions(Supplier<ResourceLocation> modelId) {
         return new IClientItemExtensions() {
             private AdachireiNuiItemRenderer renderer;
 
@@ -64,7 +66,7 @@ public final class AdachireiNuiItemRenderer extends BlockEntityWithoutLevelRende
         applyBlockbenchDisplayTransform(mode, matrices);
         applyModelOriginOffset(mode, matrices);
         AdachireiNuiBlockEntityRenderer.renderParsedModel(
-                modelId, Direction.SOUTH, matrices, vertexConsumers, light, overlay);
+                modelId.get(), Direction.SOUTH, matrices, vertexConsumers, light, overlay);
         matrices.popPose();
     }
 
