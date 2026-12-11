@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HHH",
+    "HAH",
+    "HHH"
+  ],
+  "key": {
+    "A": {
+      "item": "adachirei-nui:adachi-nui"
+    },
+    "H": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "result": {
+    "id": "adachirei-nui:adachirei-nui_box",
+    "count": 8
+  }
+}
