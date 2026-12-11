@@ -2,7 +2,7 @@ package dev._0yh.adachireiNui;
 
 import dev._0yh.adachireiNui.block.AdachireiNuiBlock;
 import dev._0yh.adachireiNui.block.entity.AdachireiNuiBlockEntity;
-import dev._0yh.adachireiNui.client.render.AdachireiNuiBlockEntityRenderer;
+import dev._0yh.adachireiNui.client.AdachireiNuiClient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -20,10 +20,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Set;
@@ -79,21 +76,9 @@ public class AdachireiNui {
 
         dev._0yh.adachireiNui.config.AdachireiConfig.init(modContainer);
 
-        modBus.addListener(this::commonSetup);
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            modContainer.registerExtensionPoint(
-                    IConfigScreenFactory.class,
-                    (IConfigScreenFactory) (container, parent) ->
-                            new dev._0yh.adachireiNui.client.AdachireiConfigScreen(parent));
-            modBus.addListener(this::clientSetup);
+            AdachireiNuiClient.init(modBus, modContainer);
         }
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-    }
-
-    private void clientSetup(final FMLClientSetupEvent event) {
-        dev._0yh.adachireiNui.client.AdachireiNuiClient.onClientSetup(event);
     }
 
     private static Supplier<Block> registerBlock(String name, VoxelShape shape, boolean renderAsBlockEntity) {
