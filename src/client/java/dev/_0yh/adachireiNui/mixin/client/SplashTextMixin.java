@@ -33,15 +33,16 @@ public class SplashTextMixin {
 
     @Inject(method = "get", at = @At("HEAD"), cancellable = true)
     private void onGet(CallbackInfoReturnable<SplashTextRenderer> cir) {
-        String apiText = AdachireiSplashFetcher.consumeCachedSplash();
+        if (!AdachireiConfig.get().enableCustomSplash) {
+            return;
+        }
+
+        String apiText = AdachireiSplashFetcher.take();
         if (apiText != null) {
             SplashTextRenderer renderer = createRenderer(apiText);
             if (renderer != null) {
                 cir.setReturnValue(renderer);
             }
-        }
-        if (AdachireiConfig.get().enableCustomSplash) {
-            AdachireiSplashFetcher.fetchAsync();
         }
     }
 

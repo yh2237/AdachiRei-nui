@@ -74,7 +74,7 @@ public class AdachireiNuiClient implements ClientModInitializer {
                 registerBuiltinItemRenderer(AdachireiNui.ADACHI_BLOCK_7, AdachireiNuiBlockEntityRenderer.MODEL_ADACHI_NUI_VOCALOID);
 
                 if (AdachireiConfig.get().enableCustomSplash) {
-                        AdachireiSplashFetcher.fetchAsync();
+                        AdachireiSplashFetcher.prefetch();
                 }
         }
 
