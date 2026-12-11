@@ -7,14 +7,24 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-@OnlyIn(Dist.CLIENT)
-public class AdachireiNuiClient {
+/** Client-only setup. Only called on the physical client, so a dedicated server never loads this class. */
+public final class AdachireiNuiClient {
+    private AdachireiNuiClient() {
+    }
 
-    public static void onClientSetup(final FMLClientSetupEvent event) {
+    public static void init(IEventBus modBus, ModContainer modContainer) {
+        modContainer.registerExtensionPoint(
+                IConfigScreenFactory.class,
+                (IConfigScreenFactory) (container, parent) -> new AdachireiConfigScreen(parent));
+        modBus.addListener(AdachireiNuiClient::onClientSetup);
+    }
+
+    private static void onClientSetup(final FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             Block[] cutoutBlocks = {
                     AdachireiNui.ADACHI_BLOCK_5.get(),
@@ -30,7 +40,7 @@ public class AdachireiNuiClient {
                     AdachireiNuiBlockEntityRenderer::new);
 
             if (AdachireiConfig.get().enableCustomSplash) {
-                AdachireiSplashFetcher.fetchAsync();
+                AdachireiSplashFetcher.prefetch();
             }
         });
     }
