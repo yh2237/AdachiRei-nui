@@ -6,8 +6,12 @@
     "HHH"
   ],
   "key": {
-    "A": { "item": "adachirei-nui:adachi-nui" },
-    "H": { "item": "minecraft:white_wool" }
+    "A": {
+      "item": "adachirei-nui:adachi-nui"
+    },
+    "H": {
+      "item": "minecraft:white_wool"
+    }
   },
   "result": {
     "item": "adachirei-nui:adachirei-nui_box",

@@ -17,11 +17,9 @@ public class SplashManagerMixin {
             return;
         }
 
-        String apiText = AdachireiSplashFetcher.getCachedSplash();
+        String apiText = AdachireiSplashFetcher.take();
         if (apiText != null) {
             callback.setReturnValue(new SplashRenderer(apiText));
         }
-
-        AdachireiSplashFetcher.fetchAsync();
     }
 }

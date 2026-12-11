@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "adachirei_nui.refmap.json",
   "client": [
-    "client.SplashManagerMixin",
-    "client.TitleScreenMixin"
+    "client.SplashManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
