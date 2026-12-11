@@ -1,8 +1,8 @@
 package dev._0yh.adachireiNui.client;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev._0yh.adachireiNui.AdachireiNui;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,89 +11,76 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class AdachireiSplashFetcher {
-    private static final Logger LOGGER = LoggerFactory.getLogger(AdachireiNui.MOD_ID);
-    private static final String API_URL = "https://adachidb.net/api/posts/random";
+/**
+ * Fetches splash texts from adachidb in the background.
+ *
+ * <p>The title screen never waits for the network: it shows a fetched text when one is ready
+ * and otherwise keeps the vanilla splash. Each text is shown once, and taking it starts fetching
+ * the next one, so a failed request is retried the next time the title screen opens.
+ */
+public final class AdachireiSplashFetcher {
+    private static final Logger LOGGER = LoggerFactory.getLogger("adachirei-nui");
+    private static final URI API_URI = URI.create("https://adachidb.net/api/posts/random");
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
-    private static final AtomicReference<CompletableFuture<String>> pendingFetch = new AtomicReference<>(null);
-    private static final AtomicReference<String> cachedSplash = new AtomicReference<>(null);
+    private static final AtomicReference<String> ready = new AtomicReference<>();
+    private static final AtomicBoolean fetching = new AtomicBoolean();
 
-    public static CompletableFuture<String> fetchAsync() {
-        String cached = cachedSplash.get();
-        if (cached != null) {
-            return CompletableFuture.completedFuture(cached);
-        }
-
-        CompletableFuture<String> pending = pendingFetch.get();
-        if (pending != null) {
-            return pending;
-        }
-
-        CompletableFuture<String> future = new CompletableFuture<>();
-        if (!pendingFetch.compareAndSet(null, future)) {
-            return pendingFetch.get();
-        }
-
-        CompletableFuture.runAsync(() -> {
-            HttpClient client = HttpClient.newBuilder()
-                    .connectTimeout(TIMEOUT)
-                    .build();
-            try {
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(API_URL))
-                        .timeout(TIMEOUT)
-                        .GET()
-                        .build();
-
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-                if (response.statusCode() == 200) {
-                    JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-                    if (json.has("text")) {
-                        String text = json.get("text").getAsString();
-                        if (text != null && !text.isBlank()) {
-                            cachedSplash.set(text);
-                            future.complete(text);
-                            return;
-                        }
-                    }
-                }
-                LOGGER.warn("Unexpected API response: status={}", response.statusCode());
-                future.complete(null);
-            } catch (Exception e) {
-                LOGGER.warn("Failed to fetch splash from API: {}", e.getMessage());
-                future.complete(null);
-            }
-        });
-
-        return future;
+    private AdachireiSplashFetcher() {
     }
 
-    public static String getCachedSplash() {
-        return cachedSplash.get();
-    }
-
-    public static String awaitSplash() {
-        String cached = cachedSplash.get();
-        if (cached != null) {
-            return cached;
+    /** Starts a background fetch unless one is already running or a fetched text is still unused. */
+    public static void prefetch() {
+        if (ready.get() != null || !fetching.compareAndSet(false, true)) {
+            return;
         }
 
+        HttpRequest request = HttpRequest.newBuilder(API_URI).timeout(TIMEOUT).GET().build();
         try {
-            return fetchAsync().get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            LOGGER.warn("Timed out waiting for custom splash");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } catch (Exception e) {
-            LOGGER.warn("Failed to resolve custom splash: {}", e.getMessage());
+            CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString()).whenComplete((response, error) -> {
+                try {
+                    if (error != null) {
+                        LOGGER.warn("Failed to fetch splash from API: {}", error.toString());
+                    } else {
+                        ready.set(parse(response));
+                    }
+                } finally {
+                    fetching.set(false);
+                }
+            });
+        } catch (RuntimeException e) {
+            fetching.set(false);
+            LOGGER.warn("Failed to start splash fetch: {}", e.toString());
         }
+    }
+
+    /** Returns a fetched text, or null if none is ready yet, and starts fetching the next one. */
+    public static String take() {
+        String text = ready.getAndSet(null);
+        prefetch();
+        return text;
+    }
+
+    private static String parse(HttpResponse<String> response) {
+        if (response.statusCode() != 200) {
+            LOGGER.warn("Unexpected API response: status={}", response.statusCode());
+            return null;
+        }
+        try {
+            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+            JsonElement text = json.get("text");
+            if (text != null && text.isJsonPrimitive() && !text.getAsString().isBlank()) {
+                return text.getAsString();
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn("Failed to parse splash API response: {}", e.toString());
+            return null;
+        }
+        LOGGER.warn("Splash API response has no text");
         return null;
     }
 }

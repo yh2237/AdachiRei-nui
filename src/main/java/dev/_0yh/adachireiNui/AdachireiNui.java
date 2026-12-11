@@ -2,7 +2,7 @@ package dev._0yh.adachireiNui;
 
 import dev._0yh.adachireiNui.block.AdachireiNuiBlock;
 import dev._0yh.adachireiNui.block.entity.AdachireiNuiBlockEntity;
-import dev._0yh.adachireiNui.client.render.AdachireiNuiBlockEntityRenderer;
+import dev._0yh.adachireiNui.client.AdachireiNuiClient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
@@ -15,10 +15,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.DeferredRegister;
@@ -80,21 +77,9 @@ public class AdachireiNui {
 
         dev._0yh.adachireiNui.config.AdachireiConfig.init(context);
 
-        FMLCommonSetupEvent.getBus(modBusGroup).addListener(this::commonSetup);
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            context.registerExtensionPoint(
-                    ConfigScreenHandler.ConfigScreenFactory.class,
-                    () -> new ConfigScreenHandler.ConfigScreenFactory(
-                            dev._0yh.adachireiNui.client.AdachireiConfigScreen::new));
-            FMLClientSetupEvent.getBus(modBusGroup).addListener(this::clientSetup);
+            AdachireiNuiClient.init(context);
         }
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-    }
-
-    private void clientSetup(final FMLClientSetupEvent event) {
-        dev._0yh.adachireiNui.client.AdachireiNuiClient.onClientSetup(event);
     }
 
     private static RegistryObject<Block> registerBlock(String name, VoxelShape shape, boolean renderAsBlockEntity) {
