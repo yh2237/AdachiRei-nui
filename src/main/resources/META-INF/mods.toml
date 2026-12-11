@@ -23,6 +23,6 @@ updateJSONURL=""
 [[dependencies.adachirei_nui]]
     modId="minecraft"
     mandatory=true
-    versionRange="[1.21.9]"
+    versionRange="[1.21.9,1.21.10]"
     ordering="NONE"
     side="BOTH"
