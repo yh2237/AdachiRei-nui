@@ -26,6 +26,6 @@ config="adachirei_nui.mixins.json"
 [[dependencies.adachirei_nui]]
     modId="minecraft"
     type="required"
-    versionRange="[1.21.9]"
+    versionRange="[1.21.9,1.21.10]"
     ordering="NONE"
     side="BOTH"
