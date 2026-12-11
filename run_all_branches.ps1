@@ -7,12 +7,16 @@ param(
     [ValidateSet("build", "runClient")]
     [string]$Task,
 
-    [Parameter(Mandatory = $true)]
+    # Branch version labels such as "1.20.1-1.20.4". Defaults to every group of the loader in groups.json.
     [string[]]$Versions
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = $PSScriptRoot
+if (!$Versions) {
+    $groups = Get-Content -LiteralPath (Join-Path $repoRoot "groups.json") -Raw | ConvertFrom-Json
+    $Versions = @($groups.$Loader | ForEach-Object { $_.versions })
+}
 $branches = @($Versions | ForEach-Object { "$Loader/$_" })
 $outputDir = Join-Path $repoRoot (Join-Path "build-output" $Loader)
 $worktreeDir = Join-Path $env:TEMP ("adachirei-nui-{0}-{1}" -f $Loader, [Guid]::NewGuid().ToString("N"))
@@ -35,7 +39,9 @@ function Find-Jdk([int]$Major) {
 }
 
 function Set-JdkForVersion([string]$MinecraftVersion) {
-    $requiredMajor = if ([Version]$MinecraftVersion -ge [Version]"1.20.5") { 21 } else { 17 }
+    # A range label such as "1.20.1-1.20.4" is built against its lowest version.
+    $buildVersion = ($MinecraftVersion -split "-")[0]
+    $requiredMajor = if ([Version]$buildVersion -ge [Version]"1.20.5") { 21 } else { 17 }
     $jdk = Find-Jdk $requiredMajor
 
     if ($jdk) {
@@ -61,6 +67,14 @@ function Resolve-BranchRef([string]$Branch) {
     }
 
     throw "Branch not found locally or on origin: $Branch"
+}
+
+# Gradle toolchains (ForgeGradle/NeoGradle runs, Loom) need both JDKs. Per-user JDK installs are not
+# always auto-detected, so pass the ones found here instead of keeping machine paths in gradle.properties.
+$toolchainPaths = @(17, 21 | ForEach-Object { Find-Jdk $_ } | Where-Object { $_ } | ForEach-Object { $_.FullName }) -join ","
+$gradleArgs = @("--no-daemon")
+if ($toolchainPaths) {
+    $gradleArgs += "-Dorg.gradle.java.installations.paths=$toolchainPaths"
 }
 
 try {
@@ -102,10 +116,10 @@ try {
             $ErrorActionPreference = "Continue"
             if ($Task -eq "runClient") {
                 Write-Host "  Close Minecraft to continue to the next branch." -ForegroundColor Green
-                & .\gradlew.bat clean runClient --no-daemon
+                & .\gradlew.bat clean runClient @gradleArgs
             } else {
                 $logFile = Join-Path $env:TEMP ("adachirei-nui-build-{0}-{1}.log" -f $Loader, $version)
-                & .\gradlew.bat clean build --no-daemon --console=plain *> $logFile
+                & .\gradlew.bat clean build @gradleArgs --console=plain *> $logFile
             }
             $gradleExitCode = $LASTEXITCODE
 

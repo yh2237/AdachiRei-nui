@@ -30,17 +30,31 @@ if (!(Test-Path -LiteralPath $BuildOutput)) {
     throw "Build output directory not found: $BuildOutput"
 }
 
-$filePattern = '^AdachiRei-nui-(fabric|forge|neoforge)-mc([^\-]+)-v([0-9]+\.[0-9]+\.[0-9]+)\.jar$'
+$groupConfig = Get-Content -LiteralPath (Join-Path $PSScriptRoot "groups.json") -Raw | ConvertFrom-Json
+
+# AdachiRei-nui-<loader>-mc<versions>-v<mod version>.jar, where <versions> is a branch label such as 1.20.1-1.20.4
+$filePattern = '^AdachiRei-nui-(fabric|forge|neoforge)-mc([0-9][0-9.]*(?:-[0-9][0-9.]*)?)-v([0-9]+\.[0-9]+\.[0-9]+)\.jar$'
 $files = Get-ChildItem -LiteralPath $BuildOutput -Recurse -File -Filter "AdachiRei-nui-*.jar" |
     ForEach-Object {
         $match = [regex]::Match($_.Name, $filePattern)
-        if ($match.Success) {
-            [pscustomobject]@{
-                File = $_
-                Loader = $match.Groups[1].Value
-                MinecraftVersion = $match.Groups[2].Value
-                ModVersion = $match.Groups[3].Value
-            }
+        if (!$match.Success) {
+            return
+        }
+        $loader = $match.Groups[1].Value
+        $label = $match.Groups[2].Value
+        $group = $groupConfig.$loader | Where-Object { $_.versions -eq $label } | Select-Object -First 1
+        if (!$group) {
+            Write-Host "  Skipping $($_.Name): $loader/$label is not in groups.json" -ForegroundColor DarkYellow
+            return
+        }
+        $modrinthLoaders = if ($group.modrinth_loaders) { @($group.modrinth_loaders) } else { @($loader) }
+        [pscustomobject]@{
+            File = $_
+            Loader = $loader
+            MinecraftVersion = $label
+            GameVersions = @($group.game_versions)
+            ModrinthLoaders = $modrinthLoaders
+            ModVersion = $match.Groups[3].Value
         }
     }
 
@@ -57,7 +71,7 @@ function Invoke-ModrinthVersionUpload($Group) {
         $index = $fileParts.Count
         $partName = "file{0}" -f $index
         $fileParts += $partName
-        $loaders += $entry.Loader
+        $loaders += $entry.ModrinthLoaders
     }
     $loaders = @($loaders | Sort-Object -Unique)
 
@@ -86,7 +100,7 @@ function Invoke-ModrinthVersionUpload($Group) {
         version_type = $VersionType
         status = "listed"
         loaders = $loaders
-        game_versions = @($Group[0].MinecraftVersion)
+        game_versions = @($Group[0].GameVersions)
         file_parts = $fileParts
         primary_file = $fileParts[0]
         featured = $false
@@ -96,7 +110,7 @@ function Invoke-ModrinthVersionUpload($Group) {
     $json = $data | ConvertTo-Json -Compress -Depth 5
 
     Write-Host "========================================" -ForegroundColor Cyan
-    Write-Host "  Modrinth $versionNumber [$($loaders -join ', ')]" -ForegroundColor Yellow
+    Write-Host "  Modrinth $versionNumber [$($loaders -join ', ')] for $($Group[0].GameVersions -join ', ')" -ForegroundColor Yellow
     foreach ($entry in $Group) {
         Write-Host "  $($entry.File.FullName)" -ForegroundColor DarkCyan
     }
