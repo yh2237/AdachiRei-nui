@@ -1,0 +1,37 @@
+{
+  "_comment": "Each entry is one branch (<loader>/<versions>) and one jar. game_versions are the Minecraft versions the jar is published for. modrinth_loaders defaults to the loader itself.",
+  "fabric": [
+    { "versions": "1.20.1-1.20.4", "game_versions": ["1.20.1", "1.20.2", "1.20.3", "1.20.4"] },
+    { "versions": "1.20.5-1.20.6", "game_versions": ["1.20.5", "1.20.6"] },
+    { "versions": "1.21.1", "game_versions": ["1.21.1"] },
+    { "versions": "1.21.2-1.21.3", "game_versions": ["1.21.2", "1.21.3"] },
+    { "versions": "1.21.4", "game_versions": ["1.21.4"] },
+    { "versions": "1.21.5", "game_versions": ["1.21.5"] },
+    { "versions": "1.21.6-1.21.8", "game_versions": ["1.21.6", "1.21.7", "1.21.8"] },
+    { "versions": "1.21.9-1.21.10", "game_versions": ["1.21.9", "1.21.10"] },
+    { "versions": "1.21.11", "game_versions": ["1.21.11"] }
+  ],
+  "forge": [
+    { "versions": "1.20.1", "game_versions": ["1.20.1"], "modrinth_loaders": ["forge", "neoforge"] },
+    { "versions": "1.20.2-1.20.4", "game_versions": ["1.20.2", "1.20.3", "1.20.4"] },
+    { "versions": "1.20.6", "game_versions": ["1.20.6"] },
+    { "versions": "1.21.1", "game_versions": ["1.21.1"] },
+    { "versions": "1.21.3", "game_versions": ["1.21.3"] },
+    { "versions": "1.21.4", "game_versions": ["1.21.4"] },
+    { "versions": "1.21.5", "game_versions": ["1.21.5"] },
+    { "versions": "1.21.6-1.21.8", "game_versions": ["1.21.6", "1.21.7", "1.21.8"] },
+    { "versions": "1.21.9-1.21.10", "game_versions": ["1.21.9", "1.21.10"] },
+    { "versions": "1.21.11", "game_versions": ["1.21.11"] }
+  ],
+  "neoforge": [
+    { "versions": "1.20.2-1.20.4", "game_versions": ["1.20.2", "1.20.3", "1.20.4"] },
+    { "versions": "1.20.5-1.20.6", "game_versions": ["1.20.5", "1.20.6"] },
+    { "versions": "1.21.1", "game_versions": ["1.21.1"] },
+    { "versions": "1.21.2-1.21.3", "game_versions": ["1.21.2", "1.21.3"] },
+    { "versions": "1.21.4", "game_versions": ["1.21.4"] },
+    { "versions": "1.21.5", "game_versions": ["1.21.5"] },
+    { "versions": "1.21.6-1.21.8", "game_versions": ["1.21.6", "1.21.7", "1.21.8"] },
+    { "versions": "1.21.9-1.21.10", "game_versions": ["1.21.9", "1.21.10"] },
+    { "versions": "1.21.11", "game_versions": ["1.21.11"] }
+  ]
+}
