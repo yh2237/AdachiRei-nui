@@ -5,7 +5,9 @@
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          { "items": "adachirei-nui:adachi-nui" }
+          {
+            "items": "adachirei-nui:adachi-nui"
+          }
         ]
       }
     },
@@ -17,7 +19,10 @@
     }
   },
   "requirements": [
-    ["has_the_recipe", "has_adachi_nui"]
+    [
+      "has_the_recipe",
+      "has_adachi_nui"
+    ]
   ],
   "rewards": {
     "recipes": [
