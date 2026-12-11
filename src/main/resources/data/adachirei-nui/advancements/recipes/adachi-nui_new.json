@@ -1,20 +1,34 @@
 {
   "parent": "minecraft:recipes/root",
-  "rewards": {
-    "recipes": [
-      "adachirei-nui:adachi-nui_new"
-    ]
-  },
   "criteria": {
     "has_orange_wool": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "item": "minecraft:orange_wool"
+            "items": [
+              "minecraft:orange_wool"
+            ]
           }
         ]
       }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "adachirei-nui:adachi-nui_new"
+      }
     }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_orange_wool"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "adachirei-nui:adachi-nui_new"
+    ]
   }
 }

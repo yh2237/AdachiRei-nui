@@ -19,13 +19,16 @@ config="adachirei_nui.mixins.json"
 
 [[dependencies.adachirei_nui]]
     modId="neoforge"
+    # Older NeoForge reads "mandatory" and newer NeoForge reads "type", so both are set.
     mandatory=true
+    type="required"
     versionRange="[20.2,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.adachirei_nui]]
     modId="minecraft"
     mandatory=true
-    versionRange="[1.20.2]"
+    type="required"
+    versionRange="[1.20.2,1.20.4]"
     ordering="NONE"
     side="BOTH"
