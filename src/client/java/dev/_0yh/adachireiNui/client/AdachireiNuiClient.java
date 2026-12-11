@@ -19,7 +19,7 @@ public class AdachireiNuiClient implements ClientModInitializer {
                 AdachireiNuiBlockEntityRenderer::new);
 
         if (AdachireiConfig.get().enableCustomSplash) {
-            AdachireiSplashFetcher.fetchAsync();
+            AdachireiSplashFetcher.prefetch();
         }
     }
 }
